@@ -92,3 +92,7 @@ Last updated: 2026-11-08
   auto-reloads once on stale-chunk errors and "Try again" does a full reload. Reply sent in the group 2:03 PM.
   Sample poster: docs/qr/LK-Feedback-QR.png (could not be sent as an image: the WhatsApp Chrome's clipboard
   belongs to another computer).
+- 2026-11-30 (bc41615, pushed): admin /admin/feedback QR panel = live full-poster preview (click to enlarge) +
+  editable title/subtitle/headline/line1/line2/footer, 5 colour themes + 3 colour pickers, toggles (logo top,
+  logo in QR, link), Reset; saved in localStorage "lk-feedback-poster-v1". drawPoster(url, place, opts).
+  Not yet checked in the live admin (needs admin login; Claude can't type the password).

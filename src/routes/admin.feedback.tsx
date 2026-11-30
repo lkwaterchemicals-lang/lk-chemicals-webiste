@@ -112,7 +112,7 @@ function QrPanel() {
     const t = setTimeout(() => {
       drawPoster(url, place.trim(), opts)
         .then((c) => live && setPoster(c.toDataURL("image/png")))
-        .catch(() => {});
+        .catch((e) => console.error("[poster]", e));
     }, 180);
     return () => {
       live = false;

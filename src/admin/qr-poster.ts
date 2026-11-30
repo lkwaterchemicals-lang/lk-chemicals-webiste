@@ -1,4 +1,6 @@
 // QR poster for the anonymous feedback page, drawn on a canvas (A4, 150 dpi).
+import QRCode from "qrcode";
+import logoUrl from "@/assets/lk-logo.webp";
 
 function loadImg(src: string): Promise<HTMLImageElement> {
   return new Promise((res, rej) => {

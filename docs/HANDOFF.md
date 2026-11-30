@@ -79,10 +79,9 @@ Last updated: 2026-11-08
 - Running two `vite dev` servers in this folder makes them fight over src/routeTree.gen.ts (endless reloads).
 - The Bash tool collapses `\\` in heredocs — write exact backslashes via python `chr(92)`.
 
-- 2026-11-30: Anonymous feedback QR built (commits 518ffe5, 8d0e9c5, c98154f), LOCAL ONLY — push to
-  main was blocked by permission, so not live yet. Public page /feedback (noindex, no name/phone, topic +
-  optional stars + message, ?src=<place> from QR), saved to Firestore `feedback`. Admin /admin/feedback:
-  inbox (New/Reviewed/Resolved, CSV, delete+undo) + QR panel (place label, Download A4 poster PNG, Print,
-  Copy link). Live Firestore rules are still `allow read, write: if true` for everything, so enquiries and
-  feedback can be read by anyone; README has the correct rules block, but it has NOT been published (needs the
-  owner's OK + an admin login test after publishing).
+- 2026-11-30: Anonymous feedback QR LIVE: https://www.lkchemicals.com/feedback (noindex, no personal data,
+  ?src=<place> from QR) -> Firestore `feedback`; admin /admin/feedback (inbox + QR poster download/print).
+  Tested live end to end (submit, admin list, status change, delete). Firestore rules hardened and published
+  (`firestore.rules`): private collections admin-only, content public-read/admin-write, feedback shape-checked.
+- Push: GitHub account lkwaterchemicals-lang via gh in ~/.lk-gh (repo-local credential.helper set; origin URL
+  names the account). Just `git push origin main`; Vercel deploys in ~1 min.

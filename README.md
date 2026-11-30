@@ -175,11 +175,9 @@ Notes:
    but without it the import history (file names and Cloudinary URLs) is publicly
    readable, which it has no reason to be.
 
-   > ⚠️ **The rules currently published on this project do not match the block above.**
-   > Verified 27 Jul 2026: an unauthenticated client — nothing but the public API key
-   > that ships in the JS bundle — can create, overwrite and delete documents in every
-   > collection, including `products`, `settings` and `pages`. Anyone who opens the site
-   > can rewrite or wipe the catalog. Publish the rules above to close it.
+   > ✅ 2026-11-30: the rules in `firestore.rules` (repo root) are published. Verified from an
+   > unauthenticated client: enquiries/applications/feedback/activity reads 403, content reads 200,
+   > content writes 403. Paste that file into the console Rules tab after any change.
 
 3. The admin user already exists in Firebase Auth. Until steps 1–2 are done, the admin
    panel shows a “Firestore isn’t reachable” banner with a direct link, and the public

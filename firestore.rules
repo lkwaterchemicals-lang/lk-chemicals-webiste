@@ -1,0 +1,32 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+
+    // Public forms: anyone may submit, only the admin can read or change.
+    match /enquiries/{doc} {
+      allow create: if true;
+      allow read, update, delete: if signedIn();
+    }
+    match /applications/{doc} {
+      allow create: if true;
+      allow read, update, delete: if signedIn();
+    }
+    // Anonymous QR feedback: fixed shape, no personal fields.
+    match /feedback/{doc} {
+      allow create: if request.resource.data.keys().hasOnly(['topic','rating','message','source','status','createdAt'])
+        && request.resource.data.status == 'new'
+        && request.resource.data.topic is string && request.resource.data.topic.size() <= 60
+        && request.resource.data.message is string && request.resource.data.message.size() <= 2000
+        && request.resource.data.source is string && request.resource.data.source.size() <= 40;
+      allow read, update, delete: if signedIn();
+    }
+
+    // Everything else is site content: public read, admin write.
+    // Private collections are excluded from the public read here.
+    match /{collection}/{rest=**} {
+      allow read: if !(collection in ['enquiries', 'applications', 'feedback', 'imports', 'activity']) || signedIn();
+      allow write: if signedIn();
+    }
+  }
+}

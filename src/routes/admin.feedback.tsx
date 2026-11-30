@@ -3,9 +3,17 @@
 // management sees where feedback came from without knowing who sent it.
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
-import QRCode from "qrcode";
 import { toast } from "sonner";
-import { CheckCircle2, Copy, Download, Printer, QrCode, Star, Trash2 } from "lucide-react";
+import {
+  CheckCircle2,
+  Copy,
+  Download,
+  Printer,
+  QrCode,
+  RotateCcw,
+  Star,
+  Trash2,
+} from "lucide-react";
 import {
   deleteFeedback,
   setFeedbackStatus,
@@ -17,8 +25,7 @@ import { timeAgo, toDate, type Row } from "@/admin/registry";
 import { DataTable, type Col } from "@/admin/table";
 import { Badge, Btn, Card, Confirm, Drawer, IconBtn, PageHeader } from "@/admin/ui";
 import { absUrl } from "@/lib/site";
-import logoUrl from "@/assets/lk-logo.webp";
-import { drawPoster } from "@/admin/qr-poster";
+import { DEFAULT_POSTER, drawPoster, type PosterOpts } from "@/admin/qr-poster";
 
 export const Route = createFileRoute("/admin/feedback")({
   head: () => ({ meta: [{ title: "Anonymous Feedback — LK Admin" }] }),
@@ -59,25 +66,62 @@ function Stars({ n }: { n: unknown }) {
   );
 }
 
+const POSTER_KEY = "lk-feedback-poster-v1";
+const THEMES: { name: string; color: string; accent: string; bg: string }[] = [
+  { name: "LK Navy", color: "#0b2a5b", accent: "#1f5fd1", bg: "#ffffff" },
+  { name: "Green", color: "#14532d", accent: "#16a34a", bg: "#ffffff" },
+  { name: "Black", color: "#111111", accent: "#444444", bg: "#ffffff" },
+  { name: "Maroon", color: "#7f1d1d", accent: "#b45309", bg: "#fffbeb" },
+  { name: "Sky", color: "#0c4a6e", accent: "#0284c7", bg: "#f0f9ff" },
+];
+
+function loadOpts(): PosterOpts {
+  try {
+    const raw = localStorage.getItem(POSTER_KEY);
+    if (raw) return { ...DEFAULT_POSTER, ...JSON.parse(raw) };
+  } catch {
+    /* ignore */
+  }
+  return DEFAULT_POSTER;
+}
+
 function QrPanel() {
   const [place, setPlace] = useState("");
-  const [preview, setPreview] = useState<string>("");
+  const [opts, setOpts] = useState<PosterOpts>(() =>
+    typeof window === "undefined" ? DEFAULT_POSTER : loadOpts(),
+  );
+  const [poster, setPoster] = useState<string>("");
+  const [big, setBig] = useState(false);
   const tag = slug(place);
   const name = place.trim().slice(0, 40);
   const url = absUrl(`/feedback${name ? `?src=${encodeURIComponent(name)}` : ""}`);
+  const set = <K extends keyof PosterOpts>(k: K, v: PosterOpts[K]) =>
+    setOpts((o) => ({ ...o, [k]: v }));
 
   useEffect(() => {
+    try {
+      localStorage.setItem(POSTER_KEY, JSON.stringify(opts));
+    } catch {
+      /* ignore */
+    }
+  }, [opts]);
+
+  // Live preview of the exact poster that downloads and prints (debounced).
+  useEffect(() => {
     let live = true;
-    QRCode.toDataURL(url, { width: 320, margin: 1, errorCorrectionLevel: "H" })
-      .then((d) => live && setPreview(d))
-      .catch(() => {});
+    const t = setTimeout(() => {
+      drawPoster(url, place.trim(), opts)
+        .then((c) => live && setPoster(c.toDataURL("image/png")))
+        .catch(() => {});
+    }, 180);
     return () => {
       live = false;
+      clearTimeout(t);
     };
-  }, [url]);
+  }, [url, place, opts]);
 
   const download = async () => {
-    const c = await drawPoster(url, place.trim());
+    const c = await drawPoster(url, place.trim(), opts);
     const a = document.createElement("a");
     a.href = c.toDataURL("image/png");
     a.download = `lk-feedback-qr${tag ? `-${tag}` : ""}.png`;
@@ -85,7 +129,7 @@ function QrPanel() {
   };
 
   const print = async () => {
-    const c = await drawPoster(url, place.trim());
+    const c = await drawPoster(url, place.trim(), opts);
     const w = window.open("", "_blank");
     if (!w) {
       toast.error("Allow pop-ups to print, or use Download poster.");
@@ -97,43 +141,159 @@ function QrPanel() {
     w.document.close();
   };
 
+  const field = (
+    label: string,
+    k: "title" | "subtitle" | "headline" | "line1" | "line2" | "footer",
+    ph: string,
+  ) => (
+    <label className="block">
+      <span className="text-xs font-semibold" style={{ color: "var(--a-text3)" }}>
+        {label}
+      </span>
+      <input
+        className="a-input mt-1 w-full"
+        placeholder={ph}
+        value={opts[k]}
+        maxLength={70}
+        onChange={(e) => set(k, e.target.value)}
+      />
+    </label>
+  );
+  const toggle = (label: string, k: "showUrl" | "showLogo" | "logoInQr") => (
+    <label
+      className="inline-flex items-center gap-2 text-[13px] cursor-pointer"
+      style={{ color: "var(--a-text2)" }}
+    >
+      <input
+        type="checkbox"
+        className="h-4 w-4"
+        checked={opts[k]}
+        onChange={(e) => set(k, e.target.checked)}
+      />
+      {label}
+    </label>
+  );
+  const color = (label: string, k: "color" | "accent" | "bg") => (
+    <label
+      className="inline-flex items-center gap-2 text-[13px] cursor-pointer"
+      style={{ color: "var(--a-text2)" }}
+    >
+      <input
+        type="color"
+        value={opts[k]}
+        onChange={(e) => set(k, e.target.value)}
+        className="h-8 w-10 cursor-pointer rounded-lg border"
+        style={{ borderColor: "var(--a-border)" }}
+      />
+      {label}
+    </label>
+  );
+
   return (
-    <Card title={<span className="inline-flex items-center gap-2"><QrCode className="h-4 w-4" /> Feedback QR code</span>}>
-      <div className="grid gap-5 sm:grid-cols-[180px_1fr] items-start">
-        <div className="rounded-2xl bg-white p-3 border" style={{ borderColor: "var(--a-border)" }}>
-          {preview ? (
-            <div className="relative">
-              <img src={preview} alt="QR code for the anonymous feedback page" className="w-full" />
-              <span className="absolute left-1/2 top-1/2 grid h-[22%] w-[22%] -translate-x-1/2 -translate-y-1/2 place-items-center rounded-lg bg-white p-1">
-                <img src={logoUrl} alt="" className="max-h-full max-w-full object-contain" />
-              </span>
-            </div>
-          ) : (
-            <div className="aspect-square" />
-          )}
-        </div>
-        <div className="space-y-3 min-w-0">
-          <p className="text-[13px]" style={{ color: "var(--a-text2)" }}>
-            Make one QR per marketing person (type their name) or per place, then download and
-            share or print it. Customers who scan it send feedback without giving a name or number,
-            and you see which person or place it came through.
+    <Card
+      title={
+        <span className="inline-flex items-center gap-2">
+          <QrCode className="h-4 w-4" /> Feedback QR poster
+        </span>
+      }
+    >
+      <div className="grid gap-6 lg:grid-cols-[minmax(240px,340px)_1fr] items-start">
+        {/* Live preview: exactly what downloads and prints */}
+        <div className="lg:sticky lg:top-4 space-y-2">
+          <button
+            type="button"
+            onClick={() => setBig(true)}
+            title="Click to see it big"
+            className="block w-full overflow-hidden rounded-2xl border shadow-sm transition hover:shadow-md"
+            style={{ borderColor: "var(--a-border)", background: opts.bg }}
+          >
+            {poster ? (
+              <img src={poster} alt="Poster preview" className="w-full" />
+            ) : (
+              <div className="aspect-[1240/1754]" />
+            )}
+          </button>
+          <p className="text-center text-[11px]" style={{ color: "var(--a-text3)" }}>
+            Live preview · click to enlarge · A4
           </p>
-          <label className="block">
-            <span className="text-xs font-semibold" style={{ color: "var(--a-text3)" }}>
-              Name on the QR (optional): a marketing person or a place
-            </span>
+        </div>
+
+        <div className="space-y-5 min-w-0">
+          <section className="space-y-2">
+            <h4 className="text-sm font-semibold">1. Who is this QR for?</h4>
             <input
-              className="a-input mt-1 w-full"
-              placeholder="e.g. Ramesh (Marketing), Office, Plant"
+              className="a-input w-full"
+              placeholder="e.g. Ramesh (Marketing), Office, Plant (optional)"
               value={place}
               maxLength={40}
               onChange={(e) => setPlace(e.target.value)}
             />
-          </label>
-          <div className="text-[11px] break-all" style={{ color: "var(--a-text3)" }}>
-            {url}
-          </div>
-          <div className="flex flex-wrap gap-2">
+            <p className="text-[11px]" style={{ color: "var(--a-text3)" }}>
+              Each name makes its own QR, so the inbox shows which person or place the feedback came
+              through.
+            </p>
+            <div className="text-[11px] break-all" style={{ color: "var(--a-text3)" }}>
+              {url}
+            </div>
+          </section>
+
+          <section className="space-y-3">
+            <h4 className="text-sm font-semibold">2. Text on the poster</h4>
+            <div className="grid gap-3 sm:grid-cols-2">
+              {field("Big title (empty = the name above)", "title", place.trim() || "LK Chemicals")}
+              {field(
+                "Sub title (empty = automatic)",
+                "subtitle",
+                place.trim() ? "LK Chemicals Pvt. Ltd. · Anonymous Feedback" : "Anonymous Feedback",
+              )}
+              {field("Headline under the QR", "headline", "")}
+              {field("Line 1", "line1", "")}
+              {field("Line 2 (Telugu or any language)", "line2", "")}
+              {field("Small footer", "footer", "")}
+            </div>
+          </section>
+
+          <section className="space-y-3">
+            <h4 className="text-sm font-semibold">3. Colours and logo</h4>
+            <div className="flex flex-wrap gap-2">
+              {THEMES.map((t) => {
+                const on = t.color === opts.color && t.accent === opts.accent && t.bg === opts.bg;
+                return (
+                  <button
+                    key={t.name}
+                    type="button"
+                    onClick={() =>
+                      setOpts((o) => ({ ...o, color: t.color, accent: t.accent, bg: t.bg }))
+                    }
+                    className={
+                      "inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-[12px] font-medium transition " +
+                      (on ? "ring-2 ring-blue-500 ring-offset-1" : "")
+                    }
+                    style={{ borderColor: "var(--a-border)", background: t.bg, color: t.color }}
+                  >
+                    <span className="h-3.5 w-3.5 rounded-full" style={{ background: t.color }} />
+                    <span className="h-3.5 w-3.5 rounded-full" style={{ background: t.accent }} />
+                    {t.name}
+                  </button>
+                );
+              })}
+            </div>
+            <div className="flex flex-wrap gap-4">
+              {color("Title & QR", "color")}
+              {color("Sub title", "accent")}
+              {color("Background", "bg")}
+            </div>
+            <div className="flex flex-wrap gap-4">
+              {toggle("Logo on top", "showLogo")}
+              {toggle("Logo inside QR", "logoInQr")}
+              {toggle("Show website link", "showUrl")}
+            </div>
+          </section>
+
+          <div
+            className="flex flex-wrap gap-2 border-t pt-4"
+            style={{ borderColor: "var(--a-border)" }}
+          >
             <Btn variant="primary" icon={Download} onClick={() => void download()}>
               Download poster
             </Btn>
@@ -149,9 +309,34 @@ function QrPanel() {
             >
               Copy link
             </Btn>
+            <Btn
+              icon={RotateCcw}
+              onClick={() => {
+                setOpts(DEFAULT_POSTER);
+                toast.success("Poster reset to the original design");
+              }}
+            >
+              Reset design
+            </Btn>
           </div>
+          <p className="text-[11px]" style={{ color: "var(--a-text3)" }}>
+            Your design is saved on this browser automatically.
+          </p>
         </div>
       </div>
+
+      {big && poster && (
+        <div
+          className="fixed inset-0 z-50 grid place-items-center bg-black/70 p-4 cursor-zoom-out"
+          onClick={() => setBig(false)}
+        >
+          <img
+            src={poster}
+            alt="Poster preview, large"
+            className="max-h-[92vh] w-auto rounded-2xl shadow-2xl"
+          />
+        </div>
+      )}
     </Card>
   );
 }

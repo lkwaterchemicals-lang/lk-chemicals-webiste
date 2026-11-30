@@ -14,6 +14,7 @@ import { Route as AboutRouteImport } from './routes/about'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as CareersRouteImport } from './routes/careers'
 import { Route as ContactRouteImport } from './routes/contact'
+import { Route as FeedbackRouteImport } from './routes/feedback'
 import { Route as GalleryRouteImport } from './routes/gallery'
 import { Route as LlmsDottxtRouteImport } from './routes/llms[.]txt'
 import { Route as PrivacyPolicyRouteImport } from './routes/privacy-policy'
@@ -33,6 +34,7 @@ import { Route as AdminCareersRouteImport } from './routes/admin.careers'
 import { Route as AdminCategoriesRouteImport } from './routes/admin.categories'
 import { Route as AdminContentRouteImport } from './routes/admin.content'
 import { Route as AdminEnquiriesRouteImport } from './routes/admin.enquiries'
+import { Route as AdminFeedbackRouteImport } from './routes/admin.feedback'
 import { Route as AdminGalleryRouteImport } from './routes/admin.gallery'
 import { Route as AdminImportsRouteImport } from './routes/admin.imports'
 import { Route as AdminProductsRouteImport } from './routes/admin.products'
@@ -71,6 +73,11 @@ const CareersRoute = CareersRouteImport.update({
 const ContactRoute = ContactRouteImport.update({
   id: '/contact',
   path: '/contact',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FeedbackRoute = FeedbackRouteImport.update({
+  id: '/feedback',
+  path: '/feedback',
   getParentRoute: () => rootRouteImport,
 } as any)
 const GalleryRoute = GalleryRouteImport.update({
@@ -169,6 +176,11 @@ const AdminEnquiriesRoute = AdminEnquiriesRouteImport.update({
   path: '/enquiries',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminFeedbackRoute = AdminFeedbackRouteImport.update({
+  id: '/feedback',
+  path: '/feedback',
+  getParentRoute: () => AdminRoute,
+} as any)
 const AdminGalleryRoute = AdminGalleryRouteImport.update({
   id: '/gallery',
   path: '/gallery',
@@ -246,6 +258,7 @@ export interface FileRoutesByFullPath {
   '/admin': typeof AdminRouteWithChildren
   '/careers': typeof CareersRoute
   '/contact': typeof ContactRoute
+  '/feedback': typeof FeedbackRoute
   '/gallery': typeof GalleryRoute
   '/llms.txt': typeof LlmsDottxtRoute
   '/privacy-policy': typeof PrivacyPolicyRoute
@@ -264,6 +277,7 @@ export interface FileRoutesByFullPath {
   '/admin/categories': typeof AdminCategoriesRoute
   '/admin/content': typeof AdminContentRoute
   '/admin/enquiries': typeof AdminEnquiriesRoute
+  '/admin/feedback': typeof AdminFeedbackRoute
   '/admin/gallery': typeof AdminGalleryRoute
   '/admin/imports': typeof AdminImportsRoute
   '/admin/products': typeof AdminProductsRoute
@@ -285,6 +299,7 @@ export interface FileRoutesByTo {
   '/about': typeof AboutRoute
   '/careers': typeof CareersRoute
   '/contact': typeof ContactRoute
+  '/feedback': typeof FeedbackRoute
   '/gallery': typeof GalleryRoute
   '/llms.txt': typeof LlmsDottxtRoute
   '/privacy-policy': typeof PrivacyPolicyRoute
@@ -303,6 +318,7 @@ export interface FileRoutesByTo {
   '/admin/categories': typeof AdminCategoriesRoute
   '/admin/content': typeof AdminContentRoute
   '/admin/enquiries': typeof AdminEnquiriesRoute
+  '/admin/feedback': typeof AdminFeedbackRoute
   '/admin/gallery': typeof AdminGalleryRoute
   '/admin/imports': typeof AdminImportsRoute
   '/admin/products': typeof AdminProductsRoute
@@ -326,6 +342,7 @@ export interface FileRoutesById {
   '/admin': typeof AdminRouteWithChildren
   '/careers': typeof CareersRoute
   '/contact': typeof ContactRoute
+  '/feedback': typeof FeedbackRoute
   '/gallery': typeof GalleryRoute
   '/llms.txt': typeof LlmsDottxtRoute
   '/privacy-policy': typeof PrivacyPolicyRoute
@@ -344,6 +361,7 @@ export interface FileRoutesById {
   '/admin/categories': typeof AdminCategoriesRoute
   '/admin/content': typeof AdminContentRoute
   '/admin/enquiries': typeof AdminEnquiriesRoute
+  '/admin/feedback': typeof AdminFeedbackRoute
   '/admin/gallery': typeof AdminGalleryRoute
   '/admin/imports': typeof AdminImportsRoute
   '/admin/products': typeof AdminProductsRoute
@@ -368,6 +386,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/careers'
     | '/contact'
+    | '/feedback'
     | '/gallery'
     | '/llms.txt'
     | '/privacy-policy'
@@ -386,6 +405,7 @@ export interface FileRouteTypes {
     | '/admin/categories'
     | '/admin/content'
     | '/admin/enquiries'
+    | '/admin/feedback'
     | '/admin/gallery'
     | '/admin/imports'
     | '/admin/products'
@@ -407,6 +427,7 @@ export interface FileRouteTypes {
     | '/about'
     | '/careers'
     | '/contact'
+    | '/feedback'
     | '/gallery'
     | '/llms.txt'
     | '/privacy-policy'
@@ -425,6 +446,7 @@ export interface FileRouteTypes {
     | '/admin/categories'
     | '/admin/content'
     | '/admin/enquiries'
+    | '/admin/feedback'
     | '/admin/gallery'
     | '/admin/imports'
     | '/admin/products'
@@ -447,6 +469,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/careers'
     | '/contact'
+    | '/feedback'
     | '/gallery'
     | '/llms.txt'
     | '/privacy-policy'
@@ -465,6 +488,7 @@ export interface FileRouteTypes {
     | '/admin/categories'
     | '/admin/content'
     | '/admin/enquiries'
+    | '/admin/feedback'
     | '/admin/gallery'
     | '/admin/imports'
     | '/admin/products'
@@ -488,6 +512,7 @@ export interface RootRouteChildren {
   AdminRoute: typeof AdminRouteWithChildren
   CareersRoute: typeof CareersRoute
   ContactRoute: typeof ContactRoute
+  FeedbackRoute: typeof FeedbackRoute
   GalleryRoute: typeof GalleryRoute
   LlmsDottxtRoute: typeof LlmsDottxtRoute
   PrivacyPolicyRoute: typeof PrivacyPolicyRoute
@@ -542,6 +567,13 @@ declare module '@tanstack/react-router' {
       path: '/contact'
       fullPath: '/contact'
       preLoaderRoute: typeof ContactRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/feedback': {
+      id: '/feedback'
+      path: '/feedback'
+      fullPath: '/feedback'
+      preLoaderRoute: typeof FeedbackRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/gallery': {
@@ -677,6 +709,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminEnquiriesRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/feedback': {
+      id: '/admin/feedback'
+      path: '/feedback'
+      fullPath: '/admin/feedback'
+      preLoaderRoute: typeof AdminFeedbackRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/admin/gallery': {
       id: '/admin/gallery'
       path: '/gallery'
@@ -785,6 +824,7 @@ interface AdminRouteChildren {
   AdminCategoriesRoute: typeof AdminCategoriesRoute
   AdminContentRoute: typeof AdminContentRoute
   AdminEnquiriesRoute: typeof AdminEnquiriesRoute
+  AdminFeedbackRoute: typeof AdminFeedbackRoute
   AdminGalleryRoute: typeof AdminGalleryRoute
   AdminImportsRoute: typeof AdminImportsRoute
   AdminProductsRoute: typeof AdminProductsRoute
@@ -804,6 +844,7 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminCategoriesRoute: AdminCategoriesRoute,
   AdminContentRoute: AdminContentRoute,
   AdminEnquiriesRoute: AdminEnquiriesRoute,
+  AdminFeedbackRoute: AdminFeedbackRoute,
   AdminGalleryRoute: AdminGalleryRoute,
   AdminImportsRoute: AdminImportsRoute,
   AdminProductsRoute: AdminProductsRoute,
@@ -824,6 +865,7 @@ const rootRouteChildren: RootRouteChildren = {
   AdminRoute: AdminRouteWithChildren,
   CareersRoute: CareersRoute,
   ContactRoute: ContactRoute,
+  FeedbackRoute: FeedbackRoute,
   GalleryRoute: GalleryRoute,
   LlmsDottxtRoute: LlmsDottxtRoute,
   PrivacyPolicyRoute: PrivacyPolicyRoute,

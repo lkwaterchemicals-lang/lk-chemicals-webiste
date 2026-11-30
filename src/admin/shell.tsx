@@ -15,6 +15,7 @@ import {
   LayoutDashboard,
   LogOut,
   Menu,
+  MessageSquareLock,
   Moon,
   Plus,
   Search,
@@ -27,7 +28,7 @@ import { auth } from "@/integrations/firebase/auth";
 import logoUrl from "@/assets/lk-logo.webp";
 import { PAGE_SCHEMAS } from "./content-schema";
 import { MODULES, moduleById, type Row } from "./registry";
-import { useApplications, useCol, useEnquiries } from "./api";
+import { useApplications, useCol, useEnquiries, useFeedback } from "./api";
 import type { AdminTheme } from "./theme";
 import { IconBtn } from "./ui";
 
@@ -52,6 +53,8 @@ function useNav(): NavSection[] {
   const careers = useCol("careers").data?.length;
   const enquiries = useEnquiries().data;
   const applications = useApplications().data;
+  const feedback = useFeedback().data;
+  const newFb = feedback?.filter((f) => !f.status || f.status === "new").length ?? 0;
   const imports = useCol("imports").data;
   const newEnq = enquiries?.filter((e) => !e.status || e.status === "new").length ?? 0;
   const newApps = applications?.filter((a) => !a.status || a.status === "new").length ?? 0;
@@ -69,6 +72,13 @@ function useNav(): NavSection[] {
           icon: Inbox,
           key: "e",
           badge: newEnq || undefined,
+        },
+        {
+          to: "/admin/feedback",
+          label: "Feedback",
+          icon: MessageSquareLock,
+          key: "f",
+          badge: newFb || undefined,
         },
         { to: "/admin/analytics", label: "Insights", icon: BarChart3, key: "i" },
         { to: "/admin/activity", label: "Activity", icon: Activity, key: "a" },

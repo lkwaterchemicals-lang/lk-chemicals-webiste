@@ -188,7 +188,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     // with the same key replaces this one).
     const leaf = matches[matches.length - 1];
     const canonical = canonicalUrl(leaf?.pathname ?? "/");
-    const isAdminPath = (leaf?.pathname ?? "").startsWith("/admin");
+    const isAdminPath = /^\/(admin|feedback)(\/|$)/.test(leaf?.pathname ?? "");
     return {
       meta: [
         { charSet: "utf-8" },

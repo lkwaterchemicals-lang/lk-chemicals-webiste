@@ -252,6 +252,37 @@ export async function deleteApplications(rows: Row[]): Promise<() => Promise<voi
   };
 }
 
+/* --------------------------------------------------------------- feedback */
+// Anonymous feedback from the QR page (/feedback). Holds no personal data.
+
+export type FeedbackStatus = "new" | "reviewed" | "resolved";
+
+export function useFeedback() {
+  return useQuery({
+    queryKey: ["admin", "feedback"],
+    queryFn: async (): Promise<Row[]> => {
+      const snap = await getDocs(query(collection(db, "feedback"), orderBy("createdAt", "desc")));
+      return snap.docs.map((d) => ({ __id: d.id, ...d.data() }) as Row);
+    },
+    retry: 1,
+    staleTime: 15_000,
+  });
+}
+
+export async function setFeedbackStatus(id: string, status: FeedbackStatus) {
+  await setDoc(doc(db, "feedback", id), { status }, { merge: true });
+  void logActivity("status", "feedback", `feedback ${id.slice(0, 6)} → ${status}`);
+}
+
+export async function deleteFeedback(rows: Row[]): Promise<() => Promise<void>> {
+  const copies = rows.map((r) => ({ id: r.__id, data: stripMeta(r) }));
+  await Promise.all(rows.map((r) => deleteDoc(doc(db, "feedback", r.__id))));
+  void logActivity("deleted", "feedback", `${rows.length} feedback`);
+  return async () => {
+    await Promise.all(copies.map((c) => setDoc(doc(db, "feedback", c.id), c.data)));
+  };
+}
+
 /* -------------------------------------------------------------- enquiries */
 
 export type EnquiryStatus = "new" | "contacted" | "closed";

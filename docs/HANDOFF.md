@@ -85,3 +85,10 @@ Last updated: 2026-11-08
   (`firestore.rules`): private collections admin-only, content public-read/admin-write, feedback shape-checked.
 - Push: GitHub account lkwaterchemicals-lang via gh in ~/.lk-gh (repo-local credential.helper set; origin URL
   names the account). Just `git push origin main`; Vercel deploys in ~1 min.
+- 2026-11-30 later: client asked (WhatsApp "LK Chemicals Web Dev") for (1) one QR per marketing person,
+  (2) a QR like their reference (name big on top, link, logo in the QR centre), (3) reported "This page didn't
+  load" on the admin (a tab open across the deploy). Done in 49c4165: poster in src/admin/qr-poster.ts
+  (verified decoding with jsQR), "Name on the QR" field -> ?src=<name> shown in admin, root error boundary
+  auto-reloads once on stale-chunk errors and "Try again" does a full reload. Reply sent in the group 2:03 PM.
+  Sample poster: docs/qr/LK-Feedback-QR.png (could not be sent as an image: the WhatsApp Chrome's clipboard
+  belongs to another computer).

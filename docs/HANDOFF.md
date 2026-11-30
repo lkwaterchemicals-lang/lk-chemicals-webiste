@@ -95,4 +95,5 @@ Last updated: 2026-11-08
 - 2026-11-30 (bc41615, pushed): admin /admin/feedback QR panel = live full-poster preview (click to enlarge) +
   editable title/subtitle/headline/line1/line2/footer, 5 colour themes + 3 colour pickers, toggles (logo top,
   logo in QR, link), Reset; saved in localStorage "lk-feedback-poster-v1". drawPoster(url, place, opts).
-  Not yet checked in the live admin (needs admin login; Claude can't type the password).
+  Blank-preview bug fixed in 2e25676 (lost imports). Verified live 2026-11-30, client updated by the founder.
+  Gotcha: `vite build` does not type-check; run `npx tsc --noEmit` after removing imports.

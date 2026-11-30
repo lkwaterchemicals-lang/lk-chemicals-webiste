@@ -162,6 +162,7 @@ function FeedbackPage() {
                       type="button"
                       aria-pressed={topic === t}
                       onClick={() => setTopic(t)}
+                      style={topic === t ? { color: "#fff" } : undefined}
                       className={
                         "rounded-full border px-4 py-2 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-royal " +
                         (topic === t
@@ -232,6 +233,7 @@ function FeedbackPage() {
               <button
                 type="submit"
                 disabled={busy}
+                style={{ color: "#fff" }}
                 className="mt-5 w-full rounded-full bg-royal px-6 py-3.5 text-sm font-semibold text-white shadow-lg shadow-royal/25 transition hover:brightness-110 disabled:opacity-60"
               >
                 {busy ? "Sending…" : "Send anonymously"}

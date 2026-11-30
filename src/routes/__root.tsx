@@ -3,7 +3,6 @@ import {
   Outlet,
   Link,
   createRootRouteWithContext,
-  useRouter,
   useRouterState,
   HeadContent,
   Scripts,
@@ -76,10 +75,27 @@ function NotFoundComponent() {
   );
 }
 
-function ErrorComponent({ error, reset }: { error: unknown; reset: () => void }) {
-  const router = useRouter();
+function ErrorComponent({ error }: { error: unknown; reset: () => void }) {
   useEffect(() => {
     console.error(error);
+    // A tab opened before a deploy still points at the old build's JS chunks,
+    // which no longer exist; the next navigation fails to load them. Reload
+    // once to pick up the new build (guarded so a real error can't loop).
+    const msg = error instanceof Error ? `${error.name} ${error.message}` : String(error);
+    const stale =
+      /dynamically imported module|Importing a module script failed|ChunkLoadError|Loading chunk|module script|Failed to fetch/i.test(
+        msg,
+      );
+    try {
+      const key = "lk-stale-reload";
+      const last = Number(sessionStorage.getItem(key) || 0);
+      if (stale && Date.now() - last > 30_000) {
+        sessionStorage.setItem(key, String(Date.now()));
+        window.location.reload();
+      }
+    } catch {
+      /* storage blocked: fall through to the manual buttons */
+    }
   }, [error]);
 
   return (
@@ -94,8 +110,9 @@ function ErrorComponent({ error, reset }: { error: unknown; reset: () => void })
         <div className="mt-6 flex flex-wrap justify-center gap-2">
           <button
             onClick={() => {
-              router.invalidate();
-              reset();
+              // A full reload also recovers from a stale build; reset() alone
+              // re-renders the same broken chunk.
+              window.location.reload();
             }}
             className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
           >

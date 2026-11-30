@@ -17,6 +17,8 @@ import { timeAgo, toDate, type Row } from "@/admin/registry";
 import { DataTable, type Col } from "@/admin/table";
 import { Badge, Btn, Card, Confirm, Drawer, IconBtn, PageHeader } from "@/admin/ui";
 import { absUrl } from "@/lib/site";
+import logoUrl from "@/assets/lk-logo.webp";
+import { drawPoster } from "@/admin/qr-poster";
 
 export const Route = createFileRoute("/admin/feedback")({
   head: () => ({ meta: [{ title: "Anonymous Feedback — LK Admin" }] }),
@@ -57,85 +59,12 @@ function Stars({ n }: { n: unknown }) {
   );
 }
 
-/* --------------------------------------------------------------- QR poster */
-
-async function drawPoster(url: string, place: string): Promise<HTMLCanvasElement> {
-  const W = 1240;
-  const H = 1754; // A4 at 150 dpi
-  const c = document.createElement("canvas");
-  c.width = W;
-  c.height = H;
-  const g = c.getContext("2d")!;
-  g.fillStyle = "#ffffff";
-  g.fillRect(0, 0, W, H);
-  // Header band
-  const grad = g.createLinearGradient(0, 0, W, 0);
-  grad.addColorStop(0, "#0b2a5b");
-  grad.addColorStop(1, "#1f5fd1");
-  g.fillStyle = grad;
-  g.fillRect(0, 0, W, 330);
-  g.fillStyle = "#ffffff";
-  g.textAlign = "center";
-  g.font = "700 64px 'Space Grotesk', system-ui, sans-serif";
-  g.fillText("LK CHEMICALS", W / 2, 140);
-  g.font = "500 40px Inter, system-ui, sans-serif";
-  g.fillText("Anonymous Feedback", W / 2, 220);
-  g.font = "400 28px Inter, system-ui, sans-serif";
-  g.globalAlpha = 0.8;
-  g.fillText("Your voice, no name needed", W / 2, 275);
-  g.globalAlpha = 1;
-
-  // QR
-  const qr = document.createElement("canvas");
-  await QRCode.toCanvas(qr, url, {
-    width: 760,
-    margin: 2,
-    errorCorrectionLevel: "H",
-    color: { dark: "#0b2a5b", light: "#ffffff" },
-  });
-  const qx = (W - 760) / 2;
-  const qy = 420;
-  g.fillStyle = "#eef4fb";
-  roundRect(g, qx - 40, qy - 40, 840, 840, 48);
-  g.fill();
-  g.drawImage(qr, qx, qy);
-
-  g.fillStyle = "#0b2a5b";
-  g.font = "700 52px 'Space Grotesk', system-ui, sans-serif";
-  g.fillText("Scan to share feedback", W / 2, 1360);
-  g.fillStyle = "#334155";
-  g.font = "400 32px Inter, system-ui, sans-serif";
-  [
-    "No name · No phone number · No login",
-    "Only the management team reads it",
-    "మీ పేరు అవసరం లేదు · ధైర్యంగా చెప్పండి",
-  ].forEach((t, i) => g.fillText(t, W / 2, 1440 + i * 54));
-  if (place) {
-    g.fillStyle = "#64748b";
-    g.font = "500 26px Inter, system-ui, sans-serif";
-    g.fillText(`Location: ${place}`, W / 2, 1650);
-  }
-  g.fillStyle = "#94a3b8";
-  g.font = "400 22px Inter, system-ui, sans-serif";
-  g.fillText(url.replace(/^https?:\/\//, ""), W / 2, 1700);
-  return c;
-}
-
-function roundRect(g: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
-  g.beginPath();
-  g.moveTo(x + r, y);
-  g.arcTo(x + w, y, x + w, y + h, r);
-  g.arcTo(x + w, y + h, x, y + h, r);
-  g.arcTo(x, y + h, x, y, r);
-  g.arcTo(x, y, x + w, y, r);
-  g.closePath();
-}
-
 function QrPanel() {
   const [place, setPlace] = useState("");
   const [preview, setPreview] = useState<string>("");
   const tag = slug(place);
-  const url = absUrl(`/feedback${tag ? `?src=${tag}` : ""}`);
+  const name = place.trim().slice(0, 40);
+  const url = absUrl(`/feedback${name ? `?src=${encodeURIComponent(name)}` : ""}`);
 
   useEffect(() => {
     let live = true;
@@ -173,23 +102,29 @@ function QrPanel() {
       <div className="grid gap-5 sm:grid-cols-[180px_1fr] items-start">
         <div className="rounded-2xl bg-white p-3 border" style={{ borderColor: "var(--a-border)" }}>
           {preview ? (
-            <img src={preview} alt="QR code for the anonymous feedback page" className="w-full" />
+            <div className="relative">
+              <img src={preview} alt="QR code for the anonymous feedback page" className="w-full" />
+              <span className="absolute left-1/2 top-1/2 grid h-[22%] w-[22%] -translate-x-1/2 -translate-y-1/2 place-items-center rounded-lg bg-white p-1">
+                <img src={logoUrl} alt="" className="max-h-full max-w-full object-contain" />
+              </span>
+            </div>
           ) : (
             <div className="aspect-square" />
           )}
         </div>
         <div className="space-y-3 min-w-0">
           <p className="text-[13px]" style={{ color: "var(--a-text2)" }}>
-            Print and stick this at the office, plant, warehouse or in delivery vehicles. Anyone who
-            scans it can send feedback without giving a name or number.
+            Make one QR per marketing person (type their name) or per place, then download and
+            share or print it. Customers who scan it send feedback without giving a name or number,
+            and you see which person or place it came through.
           </p>
           <label className="block">
             <span className="text-xs font-semibold" style={{ color: "var(--a-text3)" }}>
-              Place label (optional) — shows where feedback came from
+              Name on the QR (optional): a marketing person or a place
             </span>
             <input
               className="a-input mt-1 w-full"
-              placeholder="e.g. Office reception, Plant, Truck 2"
+              placeholder="e.g. Ramesh (Marketing), Office, Plant"
               value={place}
               maxLength={40}
               onChange={(e) => setPlace(e.target.value)}
@@ -446,7 +381,7 @@ function FeedbackAdmin() {
                 [
                   ["Topic", String(openRow.topic ?? "—")],
                   ["Rating", <Stars key="r" n={openRow.rating} />],
-                  ["QR location", String(openRow.source ?? "qr")],
+                  ["Came through (QR)", String(openRow.source ?? "qr")],
                   ["Received", toDate(openRow.createdAt)?.toLocaleString() ?? "—"],
                 ] as [string, React.ReactNode][]
               ).map(([k, v]) => (

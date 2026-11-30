@@ -152,6 +152,14 @@ Notes:
          allow create: if true;                 // public enquiry form
          allow read, update, delete: if request.auth != null;
        }
+       match /feedback/{doc} {
+         // anonymous QR feedback: public create (fixed shape), admin-only read
+         allow create: if request.resource.data.keys().hasOnly(['topic','rating','message','source','status','createdAt'])
+           && request.resource.data.status == 'new'
+           && request.resource.data.message is string
+           && request.resource.data.message.size() <= 2000;
+         allow read, update, delete: if request.auth != null;
+       }
        match /imports/{doc} {
          allow read, write: if request.auth != null;  // import ledger, admin only
        }

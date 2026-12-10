@@ -302,7 +302,7 @@ function ProductsPage() {
                             <img
                               src={p.image ?? c.image}
                               alt=""
-                              className="absolute inset-0 h-full w-full object-cover group-hover:scale-105 transition-all duration-700"
+                              className="absolute inset-0 h-full w-full object-contain p-2 group-hover:scale-105 transition-all duration-700"
                             />
                             <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/15 to-transparent" />
                             <div className="absolute bottom-3 left-4 micro-label">

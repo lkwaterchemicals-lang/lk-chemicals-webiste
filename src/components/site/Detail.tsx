@@ -223,7 +223,7 @@ export function MediaGallery({
         whileHover={reduced ? undefined : { rotateY: 6, rotateX: -4, scale: 1.02 }}
         transition={{ type: "spring", stiffness: 150, damping: 16 }}
         style={{ transformStyle: "preserve-3d" }}
-        className="relative h-72 rounded-3xl overflow-hidden glass-dark"
+        className="relative aspect-[4/3] w-full rounded-3xl overflow-hidden glass-dark"
       >
         <AnimatePresence initial={false} custom={dir}>
           {src ? (
@@ -245,6 +245,13 @@ export function MediaGallery({
               }}
               className={"absolute inset-0 " + (many ? "cursor-grab active:cursor-grabbing" : "")}
             >
+              <img
+                src={cloudinaryAtWidth(src, 200)}
+                alt=""
+                aria-hidden
+                draggable={false}
+                className="absolute inset-0 h-full w-full scale-110 object-cover opacity-40 blur-2xl"
+              />
               <motion.img
                 src={cloudinaryAtWidth(src, 1000)}
                 srcSet={`${cloudinaryAtWidth(src, 600)} 600w, ${cloudinaryAtWidth(src, 1000)} 1000w`}
@@ -252,19 +259,13 @@ export function MediaGallery({
                 alt={name}
                 draggable={false}
                 fetchPriority={active === 0 ? "high" : undefined}
-                animate={reduced ? undefined : { scale: [1, 1.07] }}
-                transition={
-                  reduced
-                    ? undefined
-                    : { duration: 9, repeat: Infinity, repeatType: "reverse", ease: "easeInOut" }
-                }
-                className="h-full w-full object-cover"
+                className="relative h-full w-full object-contain p-2 sm:p-3"
               />
             </motion.div>
           ) : (
             <div key="fallback" className="absolute inset-0">
               {fallbackImage ? (
-                <img src={fallbackImage} alt="" className="h-full w-full object-cover" />
+                <img src={fallbackImage} alt="" className="h-full w-full object-contain" />
               ) : (
                 <div className="h-full w-full bg-gradient-to-br from-royal/40 via-ink to-ink" />
               )}
@@ -314,7 +315,7 @@ export function MediaGallery({
                 alt=""
                 loading="lazy"
                 decoding="async"
-                className="h-full w-full object-cover"
+                className="h-full w-full object-contain bg-white/5 p-0.5"
               />
             </motion.button>
           ))}
@@ -363,7 +364,7 @@ function SuggestCard({ item, index }: { item: SuggestItem; index: number }) {
               src={cloudinaryAtWidth(item.image, 640)}
               alt=""
               loading="lazy"
-              className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
+              className="absolute inset-0 h-full w-full object-contain p-2 transition-transform duration-700 group-hover:scale-105"
             />
           ) : (
             <div className="absolute inset-0 bg-gradient-to-br from-royal/40 via-ink to-ink" />
